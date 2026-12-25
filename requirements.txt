@@ -1,0 +1,10 @@
+# Streamlit Community Cloud / 軽量デモ・データ検証用（CPU環境で30秒インストール可能）
+# ※ GPU 学習（SFT / DPO）を再現する場合は setup_env.ps1（requirements_train.txt）を使用してください
+
+streamlit>=1.68.0
+altair>=5.0.0
+duckdb>=1.1.0
+pandas>=2.2.0
+pydantic>=2.9.0
+pyyaml>=6.0.2
+scikit-learn>=1.5.0

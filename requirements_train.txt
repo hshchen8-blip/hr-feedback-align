@@ -1,0 +1,18 @@
+# RTX 4060 8GB (Python 3.12 + CUDA) 学習・推論フル環境用依存関係
+# PyTorch CUDA は setup_env.ps1 経由で公式 CUDA wheel からインストールします
+
+-r requirements.txt
+
+scipy>=1.14.0
+numpy>=1.26.0
+transformers>=4.46.0
+datasets>=3.0.0
+accelerate>=1.0.0
+peft>=0.13.0
+trl>=0.12.0
+bitsandbytes>=0.44.1
+sentencepiece>=0.2.0
+safetensors>=0.4.5
+tensorboard>=2.18.0
+fastapi>=0.115.0
+uvicorn>=0.32.0

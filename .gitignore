@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/hr_warehouse.duckdb
+data/hr_warehouse.duckdb.wal
+data/flywheel_demo.duckdb
+data/flywheel_demo.duckdb.wal
+checkpoints/
+runs/
+*.log
+.DS_Store
+backup_*/

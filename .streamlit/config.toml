@@ -1,0 +1,9 @@
+[theme]
+base = "dark"
+primaryColor = "#49c1fa"
+backgroundColor = "#14131d"
+secondaryBackgroundColor = "#262337"
+textColor = "#f6f5ee"
+borderColor = "#353247"
+baseRadius = "8px"
+font = "system-ui, 'Yu Gothic UI', 'Meiryo', sans-serif"

@@ -1,0 +1,11 @@
+{
+  "run_name": "dpo_beta01",
+  "mode": "trained",
+  "dataset": "test",
+  "model_id": "checkpoints\\sft_merged",
+  "adapter_path": "checkpoints\\dpo_beta01",
+  "num_samples": 15,
+  "avg_latency_sec": 34.247,
+  "avg_tokens_per_sec": 8.25,
+  "peak_vram_mb": 2218.4
+}

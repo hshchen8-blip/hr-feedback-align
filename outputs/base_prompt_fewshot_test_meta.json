@@ -1,0 +1,11 @@
+{
+  "run_name": "base_prompt_fewshot",
+  "mode": "prompt_fewshot",
+  "dataset": "test",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "adapter_path": null,
+  "num_samples": 15,
+  "avg_latency_sec": 17.132,
+  "avg_tokens_per_sec": 14.07,
+  "peak_vram_mb": 2459.2
+}

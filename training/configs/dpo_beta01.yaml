@@ -1,0 +1,44 @@
+# Stage 2: QLoRA DPO 設定ファイル（標準 beta=0.1 / RTX 4060 8GB 最適化）
+# 目的: SFT 済みモデルを基準 (pi_ref = pi_SFT) として、5類の負例（バイアス・迎合・幻覚等）を避ける選好を学習
+
+run_name: dpo_beta01
+# Stage 1 でマージした SFT モデルをベースにすることで、DPO の KL 基準が正確に pi_SFT になる
+base_model_path: checkpoints/sft_merged
+train_file: data/processed/dpo_train.jsonl
+val_file: data/processed/dpo_val.jsonl
+output_dir: checkpoints/dpo_beta01
+logging_dir: runs/dpo_beta01
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  beta: 0.1                        # KL 正則化の強さ（大きいほど SFT から離れにくく安全）
+  loss_type: sigmoid
+  num_train_epochs: 2
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8   # 実効バッチサイズ = 8（約 14 step/epoch × 2 = 28 step）
+  learning_rate: 1.0e-5            # DPO は SFT (1e-4) の 1/10 に抑えて崩壊を防止
+  lr_scheduler_type: cosine
+  warmup_steps: 3
+  max_length: 768
+  optim: paged_adamw_8bit
+  bf16: true
+  gradient_checkpointing: true
+  precompute_ref_log_probs: true   # 8GB VRAM 必須設定: Ref ログ確率を事前計算して学習時の顕存を節約
+  precompute_ref_batch_size: 1
+  logging_steps: 2
+  eval_strategy: epoch
+  save_strategy: epoch
+  seed: 42

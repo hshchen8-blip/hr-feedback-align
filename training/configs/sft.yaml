@@ -1,0 +1,43 @@
+# Stage 1: QLoRA SFT 設定ファイル（RTX 4060 8GB 最適化）
+# 目的: HR 評価の SBI 構造・客観トーン・2セクション形式を小モデルに定着させる
+
+run_name: sft_qwen25_3b
+model_id: Qwen/Qwen2.5-3B-Instruct
+train_file: data/processed/sft_train.jsonl
+val_file: data/processed/sft_val.jsonl
+output_dir: checkpoints/sft_lora
+merged_output_dir: checkpoints/sft_merged
+logging_dir: runs/sft_qwen25_3b
+
+# LoRA 設定（全線形層に適用して日本語スタイル適応力を高める）
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+# 学習ハイパーパラメータ（8GB VRAM 安全設定）
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8   # 実効バッチサイズ = 8（約 14 step/epoch × 3 = 42 step）
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_steps: 4
+  weight_decay: 0.01
+  max_length: 768
+  optim: paged_adamw_8bit
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 2
+  eval_strategy: epoch
+  save_strategy: epoch
+  seed: 42
