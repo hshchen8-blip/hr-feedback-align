@@ -215,13 +215,12 @@ def build() -> str:
     frontend.render_showcase = lambda _cases: frontend.st.add(showcase)
     frontend.render_evaluation = lambda: frontend.st.add(evaluation)
 
-    def page_body() -> None:
-        frontend.render_intro(cases)
-        frontend.render_method(cases)
-        frontend.render_results(cases, False, "")
-
-    body, _ = render(page_body)
-    body = body.replace(TAB_END, "").replace(' target="_self"', "")
+    masthead, _ = render(frontend.render_masthead, "about", "#")
+    sections = [
+        f'<section data-page="{key}"{"" if key == "about" else " hidden"}>{render(function, cases)[0]}</section>'
+        for key, (_, function) in frontend.PAGES.items()
+    ]
+    body = "\n".join([masthead, *sections]).replace(TAB_END, "").replace(' target="_self"', "")
     return f"""<!doctype html>
 <html lang="ja">
 <head>

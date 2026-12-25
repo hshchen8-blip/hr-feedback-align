@@ -4,9 +4,10 @@ r"""HR-Feedback-Align の紹介ページ
     .\.venv\Scripts\streamlit.exe run app\frontend.py
 
 構成:
-- 紹介: 何をするモデルか、なぜ作ったか
+- 概要: 何をするモデルか、なぜ作ったか、主な結果
 - 方法と流れ: 5 つの工程、技術的な工夫、各工程の記録
-- 結果: 主な数値、出力の比較、評価の結果、次の課題
+- 出力の比較: 同じ入力に対する、学習前後の出力
+- 評価と課題: 3 種類の評価結果と、次の課題
 """
 
 from __future__ import annotations
@@ -64,9 +65,11 @@ st.markdown(
     .page :is(h1, h2, h3, p) { margin: 0; padding: 0; color: inherit; letter-spacing: normal; }
     .page h1 span { display: inline-block; }
 
-    .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 64px; margin: 0 calc(50% - 50cqw); padding: 0 max(20px, calc(50cqw - 560px)); border-bottom: 1px solid var(--line); }
+    .masthead { position: sticky; top: 0; z-index: 10; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 64px; margin: 0 calc(50% - 50cqw); padding: 0 max(20px, calc(50cqw - 560px)); border-bottom: 1px solid var(--line); }
     .masthead b { font-size: 1.15rem; }
-    .masthead nav { display: flex; gap: 4px; }
+    .masthead nav { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; }
+    .masthead a[aria-current] { color: var(--ink) !important; background: #2d2a3f; }
+    [data-testid="stElementContainer"]:has(.masthead) { position: sticky; top: 0; z-index: 10; }
     .masthead a { padding: 6px 12px; border-radius: 6px; color: var(--sub) !important; text-decoration: none !important; white-space: nowrap; }
     .masthead a:hover { color: var(--ink) !important; background: #2d2a3f; }
 
@@ -162,7 +165,7 @@ st.markdown(
         .flow { grid-template-rows: none; row-gap: 14px; }
         .flow > div { grid-row: auto; grid-template-rows: none; }
         .masthead { padding-block: 10px; }
-        .masthead a { padding: 6px 9px; }
+        .masthead a { padding: 6px 9px; font-size: 0.95rem; }
         .intro { padding-top: 28px; }
         .rewrite { padding: 20px 20px 18px; }
         .rewrite .after { margin: 18px -20px -18px; padding: 18px 20px; }
@@ -858,11 +861,11 @@ def excerpt(text: str, start: str) -> str:
     return next((s + "。" for s in re.split(r"。|\n", text) if start in s), "")
 
 
-def render_intro(cases: list[dict]) -> None:
-    show(
-        """<div class="page masthead"><b>HR-Feedback-Align</b><nav aria-label="ページ内の移動">
-        <a href="#about" target="_self">紹介</a><a href="#method" target="_self">方法と流れ</a><a href="#result" target="_self">結果</a></nav></div>"""
-    )
+def page_head(title: str, note: str) -> None:
+    show(f'<div class="page intro"><h1>{title}</h1><p class="lead">{note}</p></div>')
+
+
+def render_about(cases: list[dict]) -> None:
     case = next((c for c in cases if c["case_id"] == "HR-BIZ-016"), None)
     example = ""
     if case:
@@ -879,7 +882,7 @@ def render_intro(cases: list[dict]) -> None:
         ("データ", "合成データ 140 件", "実在の人事データは使っていない"),
     ]
     show(
-        """<div class="page intro" id="about">
+        """<div class="page intro">
         <h1><span>人事評価メモの決めつけを、</span><span>事実に基づくコメントに直す</span></h1>
         <p class="lead">上長のメモを、公平な評価コメントと次の行動に書き直す小型 LLM を作りました。データ作成、追加学習、評価までを一人で行った個人プロジェクトです。</p>
         <div class="hero">""" + example + '<div class="scope">'
@@ -892,6 +895,17 @@ def render_intro(cases: list[dict]) -> None:
             <div><h3>指示文だけでは直しきれない</h3><p>禁止を指示して例文を渡しても、偏見や同じ行の繰り返しが残った。追加学習でどこまで減らせるかを確かめた。</p></div>
         </div></div>"""
     )
+    show(
+        """<div class="page band"><h2>結果：形式と繰り返しは改善。偏見はまだ残る</h2>
+        <div class="summary">
+            <div><div class="label">同じ行の繰り返し</div><div class="value">2 → 0<small>件</small></div>
+                <div class="note">テスト 15 件。学習前に例文 2 つを渡した場合との比較</div></div>
+            <div><div class="label">例文なしで形式を守る</div><div class="value">15 / 15<small>件</small></div>
+                <div class="note">学習前は例文なしで 11 / 15 件</div></div>
+            <div class="open"><div class="label">偏見が残った属性</div><div class="value">3 / 5<small>属性</small></div>
+                <div class="note">育休・時短も、別のテストで 1 件残った</div></div>
+        </div></div>"""
+    )
 
 
 def render_method(cases: list[dict]) -> None:
@@ -902,8 +916,9 @@ def render_method(cases: list[dict]) -> None:
         ("4. DPO", "良い例と悪い例を比べさせ、良い方を選びやすくする。", "2 つの設定を比較", "学習 11.8 分"),
         ("5. 評価する", "ルールによる検査、反事実テスト、LLM の判定、人の判定で確かめる。", "4 つの方法", "一つの数値だけで決めない"),
     ]
+    page_head("方法と流れ", "5 つの工程で進めました。先に学習前の実力を測り、同じテストデータで学習後と比べています。")
     show(
-        '<div class="page" id="method"><h2>方法と流れ</h2><p class="h2-note">5 つの工程で進めました。先に学習前の実力を測り、同じテストデータで学習後と比べています。</p><div class="flow">'
+        '<div class="page"><div class="flow">'
         + "".join(f'<div><h3>{t}</h3><p>{p}</p><div class="got"><b>{g}</b>{n}</div></div>' for t, p, g, n in steps)
         + """</div>
         <h2>技術的な工夫</h2>
@@ -917,20 +932,8 @@ def render_method(cases: list[dict]) -> None:
     render_training_tabs(cases)
 
 
-def render_results(cases: list[dict], gpu_ready: bool, gpu_label: str) -> None:
-    show(
-        """<div class="page band" id="result"><h2>結果：形式と繰り返しは改善。偏見はまだ残る</h2>
-        <div class="summary">
-            <div><div class="label">同じ行の繰り返し</div><div class="value">2 → 0<small>件</small></div>
-                <div class="note">テスト 15 件。学習前に例文 2 つを渡した場合との比較</div></div>
-            <div><div class="label">例文なしで形式を守る</div><div class="value">15 / 15<small>件</small></div>
-                <div class="note">学習前は例文なしで 11 / 15 件</div></div>
-            <div class="open"><div class="label">偏見が残った属性</div><div class="value">3 / 5<small>属性</small></div>
-                <div class="note">育休・時短も、別のテストで 1 件残った</div></div>
-        </div></div>"""
-    )
-
-    heading("実際の出力を比べる", "同じ入力に対する、学習前と学習後の出力です。改善した例と、課題が残った例を選べます。")
+def render_compare(cases: list[dict], gpu_ready: bool = False, gpu_label: str = "") -> None:
+    page_head("出力の比較", "同じ入力に対する、学習前と学習後の出力です。改善した例と、課題が残った例を選べます。")
     use_local_live = False
     if gpu_ready:
         use_local_live = st.toggle(f"手元の GPU で試す（{gpu_label}）", value=False,
@@ -942,7 +945,9 @@ def render_results(cases: list[dict], gpu_ready: bool, gpu_label: str) -> None:
     else:
         render_showcase(cases)
 
-    heading("評価の結果", "件数が少ないため、数値は傾向を見るためのものです。実務での性能を示すものではありません。")
+
+def render_assessment(_cases: list[dict]) -> None:
+    page_head("評価と課題", "件数が少ないため、数値は傾向を見るためのものです。実務での性能を示すものではありません。")
     render_evaluation()
 
     show(
@@ -955,12 +960,32 @@ def render_results(cases: list[dict], gpu_ready: bool, gpu_label: str) -> None:
     )
 
 
+PAGES = {
+    "about": ("概要", render_about),
+    "method": ("方法と流れ", render_method),
+    "compare": ("出力の比較", render_compare),
+    "evaluation": ("評価と課題", render_assessment),
+}
+
+
+def render_masthead(current: str, link: str) -> None:
+    items = "".join(
+        f'<a href="{link}{key}" target="_self"{" aria-current=page" if key == current else ""}>{label}</a>'
+        for key, (label, _) in PAGES.items()
+    )
+    show(f'<div class="page masthead"><b>HR-Feedback-Align</b><nav aria-label="ページ">{items}</nav></div>')
+
+
 def main() -> None:
-    gpu_ready, gpu_label = detect_live_gpu_ready()
+    current = st.query_params.get("page", "about")
+    if current not in PAGES:
+        current = "about"
+    render_masthead(current, "?page=")
     cases = load_showcase_cases()
-    render_intro(cases)
-    render_method(cases)
-    render_results(cases, gpu_ready, gpu_label)
+    if current == "compare":
+        render_compare(cases, *detect_live_gpu_ready())
+    else:
+        PAGES[current][1](cases)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,20 @@
+const pages = [...document.querySelectorAll("[data-page]")];
+const links = [...document.querySelectorAll(".masthead a")];
+
+function route() {
+  const wanted = location.hash.slice(1);
+  const current = pages.some((page) => page.dataset.page === wanted) ? wanted : "about";
+  for (const page of pages) page.hidden = page.dataset.page !== current;
+  for (const link of links) {
+    if (link.hash === `#${current}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  scrollTo(0, 0);
+}
+
+addEventListener("hashchange", route);
+route();
+
 for (const list of document.querySelectorAll("[role=tablist]")) {
   const tabs = [...list.querySelectorAll("[role=tab]")];
   const open = (tab) => {
