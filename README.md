@@ -2,7 +2,9 @@
 
 上長が書いた人事評価のメモを、事実に沿った評価コメントと次の行動に書き直す 3B モデルです。RTX 4060 8GB 1 枚と合成データ 140 件で SFT と DPO を行い、4 つの方法で評価しました。個人プロジェクトです。
 
-![紹介ページ](docs/demo_page.png)
+**[紹介ページを見る](https://hshchen8-blip.github.io/hr-feedback-align/)**
+
+[![紹介ページ](docs/demo_page.png)](https://hshchen8-blip.github.io/hr-feedback-align/)
 
 | | 結果 |
 |---|---|
@@ -14,14 +16,16 @@
 
 人の確認なしで使える段階ではありません。
 
-紹介ページは GPU なしで動きます。学習済みモデルの重み（約 6.8 GB）はこのリポジトリに含めていないため、ページでは保存済みの出力を表示します。
+紹介ページは、保存済みの出力を表示する静的なページです。モデルは呼び出しません。学習済みモデルの重み（約 6.8 GB）は、このリポジトリに含めていません。
+
+内容を変えたときは、次のコマンドで作り直します。
 
 ```powershell
 pip install -r requirements.txt
-streamlit run app/frontend.py
+python scripts/build_site.py
 ```
 
-Web で公開する手順は [docs/deploy_guide.md](docs/deploy_guide.md) にあります。
+手元で動かす Streamlit 版もあります（`streamlit run app/frontend.py`）。学習済みモデルと GPU がある環境では、その場で文章を生成できます。
 
 ---
 
